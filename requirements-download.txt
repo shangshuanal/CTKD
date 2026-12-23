@@ -1,0 +1,2 @@
+# Only for fetching Brain4 and Breast10K from Kaggle.
+kagglehub>=0.3.10

@@ -1,0 +1,5 @@
+torch==2.12.1
+torchvision==0.27.1
+monai==1.6.2
+numpy==2.4.6
+scipy==1.18.1

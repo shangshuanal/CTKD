@@ -1,0 +1,11 @@
+# Shared dependencies for Brain3, Brain4, Breast10K, MRI4x and CBCT.
+# Install a compatible torch + torchvision build for your CUDA runtime first.
+torch
+torchvision
+numpy
+scikit-learn
+scikit-image
+h5py
+tqdm
+Pillow
+opencv-python-headless
