@@ -1,6 +1,31 @@
-# CTKD · Ten three-fold experiments
+# Corrective Knowledge Distillation for Medical Image Analysis
 
-This repository contains code for Teacher, Student, KD, CTKD, LS, TA and Robust KD. The three training seeds are independent runs. Each seed has three folds. The assistant is an intermediate model for TA. In the brain classifiers, the internal method key `dkd` denotes Robust KD.
+CTKD uses training references to correct a teacher’s predictions before a compact student learns from them. It exchanges class probabilities for classification and segmentation and adjusts continuous predictions for dose prediction and image reconstruction. Only the student runs at inference.
+
+[Offline check](#quick-start) · [Dataset setup](DATA.md) · [Results](REFERENCE.csv) · [Implementation notes](AUDIT.md)
+
+## Experiment coverage
+
+The manuscript evaluates **11 settings across four applications**. This release covers **10 settings** with three training seeds and three folds each. Brain tumor MRI segmentation is the additional setting in the manuscript. Its code and results are absent from this release.
+
+Each link opens the corresponding test workbook. The two student columns show means from [the archived results](REFERENCE.csv). The student architecture is the same in both columns.
+
+| Application | Experiment | Metric | KD student | CTKD student |
+| --- | --- | --- | ---: | ---: |
+| Classification | [Three-class brain MRI](Brain3/Brain3_results.xlsx) | Accuracy (%) | 84.21 | 84.70 |
+| Classification | [Four-class brain MRI](Brain4/Brain4_results.xlsx) | Accuracy (%) | 93.21 | 94.02 |
+| Classification | [Breast pathology slides](Breast10K/Breast10K_results.xlsx) | Patch accuracy (%) | 79.99 | 82.42 |
+| Segmentation | [KiTS19](KiTS19/KiTS19_results.xlsx) | Tumor Dice (%) | 68.42 | 68.98 |
+| Segmentation | [LiTS17](LiTS17/LiTS17_results.xlsx) | Tumor Dice (%) | 46.40 | 47.31 |
+| Segmentation | [Planning target volume](PTV/PTV_results.xlsx) | Dice (%) | 84.96 | 85.13 |
+| Dose prediction | [Clinical cohort](ClinicalDose/ClinicalDose_results.xlsx) | Gamma passing rate (%) | 45.25 | 45.43 |
+| Dose prediction | [OpenKBP](OpenKBP_L1/OpenKBP_L1_results.xlsx) | Gamma passing rate (%) | 55.23 | 55.26 |
+| Reconstruction | [Undersampled MR](MRI4x/MRI4x_results.xlsx) | PSNR (dB) | 31.90 | 31.92 |
+| Reconstruction | [16-view CBCT](CBCT/CBCT_results.xlsx) | PSNR (dB) | 30.52 | 30.53 |
+
+**Interpretation.** Test results informed some choices of repeat runs and the PTV method. Treat those comparisons as exploratory. The folds share training cases, so the nine scores per method and setting are correlated.
+
+The workbooks also include the teacher, the student trained with direct supervision, label smoothing, teacher assistant distillation and a task-specific baseline. The archived column `Robust KD` refers to decoupled knowledge distillation (`dkd`) for the brain classifiers and weighted losses for the other settings.
 
 ## Quick start
 
@@ -16,7 +41,7 @@ To run an experiment, install the dependencies below and follow [dataset setup](
 python start.py Brain3 --official --prepare
 ```
 
-The repository includes ten task folders, source code, aggregate metrics and Excel results. Seven tasks support upstream downloads or local data import. CBCT, PTV and ClinicalDose require separately authorized private inputs. Neither raw inputs nor trained weights are part of the Git checkout.
+Seven settings support upstream downloads or local data import. CBCT, PTV and ClinicalDose require separately authorized private inputs. Neither raw inputs nor trained weights are part of the Git checkout.
 
 Use Python 3.11 or 3.12 in an environment **outside** the checkout. Run commands from the repository root. First inspect the intended commands without training.
 
@@ -78,17 +103,6 @@ The seven tasks with archived fold manifests use aggregate SHA-256 signatures fo
 
 See [implementation notes](AUDIT.md) for the formal methods and checks. No redistribution rights for third-party datasets or models are implied.
 
-## Archived test workbooks
+### Reading the workbooks
 
 Each task directory contains a workbook. Seed summary compares seven methods across three training seeds. Folds contains all 63 test records per task and keeps the original fold numbering. Filter by seed, fold or method. OpenKBP also reports validation Gamma separately. The workbooks contain aggregate scores only. Keep raw data outside the checkout.
-
-- [Brain3](Brain3/Brain3_results.xlsx)
-- [Brain4](Brain4/Brain4_results.xlsx)
-- [Breast10K](Breast10K/Breast10K_results.xlsx)
-- [CBCT](CBCT/CBCT_results.xlsx)
-- [ClinicalDose](ClinicalDose/ClinicalDose_results.xlsx)
-- [KiTS19](KiTS19/KiTS19_results.xlsx)
-- [LiTS17](LiTS17/LiTS17_results.xlsx)
-- [MRI4x](MRI4x/MRI4x_results.xlsx)
-- [OpenKBP_L1](OpenKBP_L1/OpenKBP_L1_results.xlsx)
-- [PTV](PTV/PTV_results.xlsx)
