@@ -36,8 +36,8 @@ def validate_folds(task, w):
         "LiTS17",
     ):
         return
-    from prepare_splits import verify
-    from generate_folds import signature
+    from tools.prepare_splits import verify
+    from tools.generate_folds import signature
 
     if task in ("Brain3", "Brain4", "Breast10K"):
         paths = [w / "splits" / f"fold_{i}.json" for i in FOLDS]
@@ -58,14 +58,14 @@ def validate_folds(task, w):
     raw = {p.name: p.read_bytes() for p in paths}
     counts = verify(task, raw)
     digest = signature(task, {k: json.loads(v) for k, v in raw.items()})
-    expected = json.loads((REPO / "fold_signatures.json").read_text())
+    expected = json.loads((REPO / "tools/fold_signatures.json").read_text())
     if digest != expected[task]:
         raise ValueError("Cohort or ordering differs from the adopted folds")
     print(task, "verified folds", counts)
 
 
 def stage_source(task, work, init):
-    source = REPO / task if task == "Brain4" else REPO / task / "code"
+    source = REPO / "experiments" / task if task == "Brain4" else REPO / "experiments" / task / "code"
     if init:
         work.mkdir(parents=True, exist_ok=False)
     for path in source.rglob("*"):
@@ -150,12 +150,12 @@ def workflow(task, stage, w, execute=False, archive=None):
             task == "Breast10K" and not archive
         ):
             dest = {"KiTS19": "splits_seed_42", "LiTS17": "."}.get(task, "splits")
-            run(REPO / "generate_folds.py", task, "--out", dest)
+            run(REPO / "tools/generate_folds.py", task, "--out", dest)
         if task == "Brain4":
             run("build_cache.py")
         elif task == "Breast10K" and archive:
             run(
-                REPO / "prepare_splits.py",
+                REPO / "tools/prepare_splits.py",
                 task,
                 archive or "breast_kd_10k.zip",
                 "--out",
@@ -409,7 +409,7 @@ if __name__ == "__main__":
         parser.error("Keep private data and runs outside the source tree")
     if args.execute:
         subprocess.run(
-            [sys.executable, "-B", str(REPO / "verify_formal.py")], check=True
+            [sys.executable, "-B", str(REPO / "tools/verify_formal.py")], check=True
         )
         stage_source(args.task, w, args.stage == "init")
     if args.stage == "init":

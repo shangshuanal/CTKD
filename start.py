@@ -62,7 +62,7 @@ def cheng(cache):
         with urllib.request.urlopen("https://api.figshare.com/v2/articles/1512427", timeout=45) as r:
             files = json.load(r)["files"]
     except urllib.error.URLError as e:
-        raise SystemExit("Figshare unavailable. Download the MAT files through the DOI in DATA.md "
+        raise SystemExit("Figshare unavailable. Download the MAT files through the DOI in docs/README.md "
                          "and use --input DIR instead. " + str(e)) from e
     for item in files:
         if not item["name"].lower().endswith(".zip"):
@@ -77,7 +77,7 @@ def cheng(cache):
                     with src.open(entry) as a, (folder / name).open("wb") as b:
                         shutil.copyfileobj(a, b)
     require(all((folder/f"{i}.mat").is_file() for i in range(1,3065)),
-            "Figshare returned incomplete data. See DATA.md for manual import.")
+            "Figshare returned incomplete data. See docs/README.md for manual import.")
     return folder
 
 
@@ -88,7 +88,7 @@ def official(task, cache):
         try:
             import kagglehub
         except ImportError as e:
-            raise SystemExit("Install KaggleHub with python -m pip install -r requirements-download.txt") from e
+            raise SystemExit("Install KaggleHub with python -m pip install -r tools/requirements-download.txt") from e
         root = Path(kagglehub.dataset_download(KAGGLE[task]))
         if task == "Brain4":
             return next(x.parent for x in root.rglob("Training") if (x.parent/"Testing").is_dir())
@@ -96,7 +96,7 @@ def official(task, cache):
         return next(x for x in candidates if x.is_dir() and len(
             [d for d in x.iterdir() if d.is_dir() and d.name.isdigit()]) == 279)
     if task == "LiTS17":
-        raise ValueError("LiTS requires approval. Use --input with extracted training files. See DATA.md.")
+        raise ValueError("LiTS requires approval. Use --input with extracted training files. See docs/README.md.")
     repo = "neheller/kits19" if task == "KiTS19" else "ababier/open-kbp"
     dst = cache/task
     if not dst.exists():
@@ -218,8 +218,8 @@ def validate(task, data):
             require(all(valid(p/(k+".csv")) for p in paths for k in
                         ("ct","dose","possible_dose_mask","voxel_dimensions")), "Missing OpenKBP files")
     if task not in ("OpenKBP_L1", "MRI4x"):
-        from generate_folds import generate, signature
-        require(signature(task,generate(task,data))==json.loads((ROOT/"fold_signatures.json").read_text())[task],
+        from tools.generate_folds import generate, signature
+        require(signature(task,generate(task,data))==json.loads((ROOT/"tools/fold_signatures.json").read_text())[task],
                 "Fold membership, labels or ordering differ from archive")
 
 
@@ -236,8 +236,8 @@ def main():
     args=p.parse_args()
     task=args.task
     if task=="check":
-        run("verify_formal.py")
-        run("smoke_test.py")
+        run("tools/verify_formal.py")
+        run("tools/smoke_test.py")
         return
     if args.cleaned and not (args.input and task=="Brain4"):
         p.error("--cleaned requires Brain4 --input")
@@ -245,9 +245,9 @@ def main():
     check_outside(work)
     if work.exists():
         p.error("Workspace already exists. Use workflow.py for later stages or give a fresh --work path.")
-    folder=(args.bundles or ROOT/task/"bundles").resolve()
+    folder=(args.bundles or ROOT/"experiments"/task/"bundles").resolve()
     if task=="MRI4x" and not args.bundles and not (folder/"index.json").is_file():
-        folder=ROOT/"Brain3"/"bundles"
+        folder=ROOT/"experiments/Brain3"/"bundles"
     prefix="provided-data" if task=="OpenKBP_L1" else "data"
     source=args.input.resolve() if args.input else None
     if args.official:
@@ -257,7 +257,7 @@ def main():
     if source:
         require(source.is_dir() and source not in work.parents, "Use a separate extracted input directory")
     elif not (folder/"index.json").is_file():
-        p.error("Use --official, --input DIR or --bundles DIR. See DATA.md.")
+        p.error("Use --official, --input DIR or --bundles DIR. See docs/README.md.")
     run("workflow.py", task, "init", "--work",work,"--execute")
     if source:
         place(task,source,work/prefix,args.cleaned)

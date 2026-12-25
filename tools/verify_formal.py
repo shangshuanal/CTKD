@@ -10,7 +10,8 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+EXPERIMENTS = ROOT / "experiments"
 errors = []
 
 
@@ -20,7 +21,7 @@ def check(condition, message):
 
 
 def text(rel):
-    return (ROOT / rel).read_text(encoding="utf-8-sig")
+    return (EXPERIMENTS / rel).read_text(encoding="utf-8-sig")
 
 
 def require(rel, *needles):
@@ -38,7 +39,7 @@ def forbid(rel, *needles):
 def source_files():
     for folder, dirs, files in os.walk(ROOT):
         # Local dataset archives have their own checksums. Never scan patient files.
-        if Path(folder).parent == ROOT and Path(folder).name in {
+        if Path(folder).parent == EXPERIMENTS and Path(folder).name in {
             "Brain3", "Brain4", "Breast10K", "MRI4x", "OpenKBP_L1", "KiTS19", "LiTS17"
         }:
             dirs[:] = [d for d in dirs if d != "bundles"]
@@ -64,7 +65,7 @@ for path in (p for p in snapshot if p.suffix == ".json"):
         errors.append(f"{path.relative_to(ROOT)}: invalid JSON {exc!r}")
 
 # Manifest must describe exactly the delivered files (ignoring Python caches).
-manifest_path = ROOT / "SHA256SUMS.txt"
+manifest_path = ROOT / "tools/SHA256SUMS.txt"
 if not manifest_path.exists():
     errors.append("SHA256SUMS.txt: missing")
 else:
@@ -154,7 +155,7 @@ okbp = "OpenKBP_L1/code/dose_multiseed_v4.py"
 require(okbp, "def digest(path):", "h.update(chunk)", "return h.hexdigest()", 'soft_target\'] = \'v4_gamma_gated\'')
 forbid(okbp, "hashlib.file_digest")
 for rel in ("rescos.py", "teacher_plus_f1/train.py", "ctkd_v3_f1.py"):
-    actual = hashlib.sha256((ROOT / "OpenKBP_L1/code" / rel).read_bytes()).hexdigest()
+    actual = hashlib.sha256((EXPERIMENTS / "OpenKBP_L1/code" / rel).read_bytes()).hexdigest()
     key = {"rescos.py": "RESCO_SHA", "teacher_plus_f1/train.py": "TEACHER_TRAIN_SHA", "ctkd_v3_f1.py": "CTKD_V3_SHA"}[rel]
     check(f"{key} = '{actual}'" in text(okbp), f"OpenKBP_L1 derived digest anchor mismatch for {rel}")
 forbid("OpenKBP_L1/code/dose_baselines.py", "if seed == 143:")

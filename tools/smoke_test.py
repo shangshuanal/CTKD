@@ -3,6 +3,7 @@
 import ast, json, os, sys, runpy, tempfile, contextlib, io, shutil
 from pathlib import Path as P
 from unittest.mock import patch
+sys.path.insert(0, str(P(__file__).resolve().parents[1]))
 from workflow import SEEDS, stage_source, workflow
 
 
@@ -35,7 +36,7 @@ def check_workflows():
 
 
 def check_nnunet():
-    root = P(__file__).resolve().parent
+    root = P(__file__).resolve().parents[1] / "experiments"
     pc = root / "PTV/code"
     kc = root / "KiTS19/code"
 
