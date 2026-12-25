@@ -1,8 +1,8 @@
-# Corrective Knowledge Distillation for Medical Image Analysis
+# Corrective Knowledge Distillation with Teacher Error Rectification for Medical Image Analysis
 
-CTKD uses training references to correct a teacher’s predictions before a compact student learns from them. It exchanges class probabilities for classification and segmentation and adjusts continuous predictions for dose prediction and image reconstruction. Only the student runs at inference.
+Corrective Knowledge Distillation (CTKD) uses training references to correct a teacher’s predictions before a compact student learns from them. It exchanges class probabilities for classification and segmentation and adjusts continuous predictions for dose prediction and image reconstruction. Only the student runs at inference.
 
-[Experiment code](experiments/) · [Results and workbooks](results/) · [Data setup](docs/README.md#select-a-source) · [Training and evaluation](docs/README.md)
+[Experiment code](experiments/) · [Results, absolute changes and workbooks](results/) · [Data setup](docs/README.md#select-a-source) · [Training and evaluation](docs/README.md)
 
 ## Quick start
 
@@ -18,9 +18,9 @@ After [installing the dependencies](docs/README.md), prepare the three-class bra
 python start.py Brain3 --official --prepare
 ```
 
-## Coverage
+## Manuscript coverage
 
-This release includes **10 of the 11 experimental settings** in the manuscript. Brain tumor MRI segmentation is not included. Each setting compares seven methods across three seeds and three folds.
+This release includes **10 of the 11 experimental settings** in the manuscript. The omitted setting is brain tumor MRI segmentation. Each setting compares seven methods across three seeds and three folds. OpenKBP uses the same test cases across development folds.
 
 | Application | Experiments |
 | --- | --- |

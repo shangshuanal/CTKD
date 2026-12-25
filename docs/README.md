@@ -106,6 +106,14 @@ No redistribution rights for third-party datasets or models are implied.
 
 ## Implementation notes
 
+### Training environments
+
+The KiTS19 training environment used nnU-Net v2 (`nnunetv2` 2.8.1) and MONAI 1.6.2. The LiTS17 and OpenKBP configurations also specified MONAI 1.6.2. These records cover only part of the training environment. Supplementary Table S4 lists the available batch sizes and hardware records.
+
+### Comparing runs
+
 The launcher stages a separate copy of the code under each external workspace. Use the same partitions and teacher within a matched KD and CTKD comparison. The four-class brain MRI experiment uses image-level splits. The PTV comparison uses the SoftConf B2 configuration for KD and CTKD. OpenKBP uses the same test panel across development folds. The three training seeds for reconstruction also change the folds.
+
+For OpenKBP, replacing the original Student and CTKD student runs at seed 42, fold 3 reversed their ranking by mean gamma passing rate. See Supplementary Section S2 for the comparison and the [results page](../results/) for the settings affected by test-informed selection.
 
 The offline check verifies the source snapshot and exercises the launchers on synthetic files. It does not reproduce model performance. The original training environment was not preserved in full.
